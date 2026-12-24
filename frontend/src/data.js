@@ -1,7 +1,7 @@
 // Edit your content here. Empty links hide their buttons.
 export const me={email:'deepikatt0911@gmail.com',linkedin:'https://www.linkedin.com/in/deepika-t-283439381',github:'https://github.com/deepikat0911'};
 export const projects=[
-{name:'SyncSpace',img:'/projects/syncspace.png',text:'A real-time communication and collaboration platform.',features:['User authentication','Real-time messaging','Video meetings','Meeting rooms','File sharing','Collaboration features'],stack:[],live:'',code:''},
+{name:'SyncSpace',img:'/projects/syncspace.png',text:'A real-time communication and collaboration platform.',features:['User authentication','Real-time messaging','Video meetings','Meeting rooms','File sharing','Collaboration features'],stack:[],live:'https://codealpharealtimecommunicationapp-f-kappa.vercel.app/',code:''},
 {name:'ConnectSphere',img:'/projects/connectsphere.png',text:'A real-time communication application designed to provide interactive communication experiences.',features:['Real-time communication'],stack:[],live:'https://codealpharealtimecommunicationapp-f-kappa.vercel.app/',code:''},
 {name:'QueueLess',img:'/projects/queueless.png',text:'A full-stack campus food ordering and canteen management platform.',features:['Online food ordering','Menu and cart management','Student, kitchen and admin dashboards','Order tracking','Sales reports'],stack:['HTML','CSS','JavaScript','Node.js','Express.js','PostgreSQL'],live:'https://swynex-complete-deployed-applicatio-ebon.vercel.app/',code:'https://github.com/deepikat0911/Queueless-Campus-Canteen-Management-System'}];
 const hr=id=>'https://www.hackerrank.com/certificates/'+id;
