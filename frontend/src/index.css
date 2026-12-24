@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@theme{--color-lav:#a78bdb;--color-mist:#f3eefc;--color-plum:#6b2d6e;--color-ink:#26232b;--font-display:"Bricolage Grotesque",sans-serif;--font-sans:Figtree,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}body{background:#fff;color:var(--color-ink);font-family:var(--font-sans)}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em}
+:focus-visible{outline:3px solid var(--color-plum);outline-offset:3px}
+@layer components{.btn{display:inline-flex;gap:.5rem;align-items:center;border-radius:99px;padding:.7rem 1.3rem;font-weight:600;border:1px solid var(--color-plum);color:var(--color-plum);transition:.2s;cursor:pointer}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px #6b2d6e2e}.solid{background:var(--color-plum);color:#fff}
+.chip{background:var(--color-mist);border-radius:99px;padding:.3rem .8rem;font-size:.85rem}
+.glass{background:#ffffffb8;backdrop-filter:blur(12px);border:1px solid #a78bdb40}}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);background:#d8c7f5;animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.2)}}
+.track{display:flex;width:max-content;animation:slide 60s linear infinite}
+.marquee{overflow:hidden}.marquee:hover .track,.marquee:focus-within .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+dialog{margin:auto;border:0;border-radius:1.5rem;width:min(52rem,92vw);max-height:90vh;padding:1.5rem}dialog::backdrop{background:#26232b99}
+.cursor{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px;border:2px solid var(--color-lav);border-radius:50%;pointer-events:none;z-index:99;transition:transform .08s linear}
+@media(pointer:coarse){.cursor{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}.marquee{overflow-x:auto}.cursor{display:none}}
