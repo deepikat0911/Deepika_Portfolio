@@ -1,6 +1,6 @@
 
-import { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import {
   FaHtml5,
@@ -28,10 +28,13 @@ import {
 } from 'react-icons/si';
 
 import { Plug, Database } from 'lucide-react';
+
 import { me, projects, certs } from '../data';
 import Modal from './Modal';
 import { sendMessage } from '../services/contact';
 
+
+/* REUSABLE SECTION */
 const S = ({ id, title, children, tint }) => (
   <section
     id={id}
@@ -46,6 +49,8 @@ const S = ({ id, title, children, tint }) => (
   </section>
 );
 
+
+/* REUSABLE LINK */
 const Link = ({ href, children, solid }) =>
   href ? (
     <a
@@ -58,7 +63,9 @@ const Link = ({ href, children, solid }) =>
     </a>
   ) : null;
 
-const Tags = ({ list }) => (
+
+/* TECHNOLOGY TAGS */
+const Tags = ({ list = [] }) => (
   <ul className="flex flex-wrap gap-2">
     {list.map(t => (
       <li className="chip" key={t}>
@@ -68,16 +75,17 @@ const Tags = ({ list }) => (
   </ul>
 );
 
-// ABOUT
+
+/* ABOUT SECTION */
 export const About = () => (
   <S id="about" title="About me">
     <p className="max-w-3xl text-xl leading-relaxed">
-      I'm Deepika, a Computer Science (Data Science) student pursuing my
-      B.E. at AMC Engineering College, Bengaluru. I am passionate about
-      full-stack development, building real-world applications, exploring
-      modern technologies, and solving problems. I enjoy transforming ideas
-      into functional, user-friendly digital experiences while continuously
-      improving my technical skills.
+      I'm Deepika, a Computer Science (Data Science) student pursuing
+      my B.E. at AMC Engineering College, Bengaluru. I am passionate
+      about full-stack development, building real-world applications,
+      exploring modern technologies, and solving problems. I enjoy
+      transforming ideas into functional, user-friendly digital
+      experiences while continuously improving my technical skills.
     </p>
 
     <div className="mt-6">
@@ -94,7 +102,8 @@ export const About = () => (
   </S>
 );
 
-// SKILLS
+
+/* SKILLS */
 const skills = {
   Frontend: [
     ['HTML', FaHtml5],
@@ -130,39 +139,38 @@ const skills = {
   ]
 };
 
+
 export const Skills = () => (
   <S id="skills" title="Technical skills" tint>
-    {Object.entries(skills).map(([g, l]) => (
+    {Object.entries(skills).map(([group, list]) => (
       <div
-        key={g}
+        key={group}
         className="grid gap-3 border-t border-lav/30 py-5 md:grid-cols-[10rem_1fr]"
       >
         <h3 className="text-xl font-bold text-plum">
-          {g}
+          {group}
         </h3>
 
         <ul className="flex flex-wrap gap-3">
-          {l.map(([n, I], i) => (
+          {list.map(([name, Icon], i) => (
             <motion.li
-              key={n}
+              key={name}
               initial={{ opacity: 0, scale: 0.8 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.07 }}
               whileHover={{
-                y: -8,
+                y: -6,
                 scale: 1.06,
-                rotateY: 8,
                 rotateX: 5
               }}
-              style={{ transformStyle: 'preserve-3d' }}
               className="glass flex items-center gap-2 rounded-2xl px-4 py-3"
             >
-              <I
+              <Icon
                 className="text-2xl text-plum"
                 aria-hidden="true"
               />
-              {n}
+              {name}
             </motion.li>
           ))}
         </ul>
@@ -171,7 +179,8 @@ export const Skills = () => (
   </S>
 );
 
-// PROJECT IMAGE
+
+/* PROJECT IMAGE */
 const Shot = ({ p }) => {
   const [bad, setBad] = useState(false);
 
@@ -190,7 +199,8 @@ const Shot = ({ p }) => {
   );
 };
 
-// PROJECTS
+
+/* PROJECTS */
 export function Projects() {
   const [sel, setSel] = useState(null);
 
@@ -199,18 +209,11 @@ export function Projects() {
       {projects.map((p, i) => (
         <motion.article
           key={p.name}
-          whileHover={{
-            y: -8,
-            scale: 1.015,
-            rotateX: 2,
-            rotateY: i % 2 === 0 ? 2 : -2
-          }}
-          transition={{
-            type: 'spring',
-            stiffness: 200,
-            damping: 15
-          }}
-          style={{ transformStyle: 'preserve-3d' }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          whileHover={{ y: -6 }}
+          transition={{ duration: 0.3 }}
           className="mb-14 grid items-center gap-8 md:grid-cols-2"
         >
           <div className={i % 2 ? 'md:order-2' : ''}>
@@ -275,7 +278,8 @@ export function Projects() {
   );
 }
 
-// INTERNSHIP, EDUCATION AND ACHIEVEMENTS
+
+/* INTERNSHIP, EDUCATION AND ACHIEVEMENTS */
 export const Journey = () => (
   <>
     <S id="experience" title="Internship experience" tint>
@@ -341,11 +345,10 @@ export const Journey = () => (
           <motion.li
             key={a}
             whileHover={{
-              scale: 1.06,
-              y: -8,
-              rotateY: 6
+              y: -7,
+              scale: 1.04,
+              rotateX: 4
             }}
-            style={{ transformStyle: 'preserve-3d' }}
             className="glass rounded-3xl p-6 font-display text-xl"
           >
             {a}
@@ -356,96 +359,190 @@ export const Journey = () => (
   </>
 );
 
-// CERTIFICATES
+
+/* CERTIFICATES - INFINITE AUTO SLIDER + ARROWS */
 export function Certificates() {
   const [sel, setSel] = useState(null);
-  const marqueeRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
 
-  const move = direction => {
-    if (!marqueeRef.current) return;
+  /* AUTOMATIC INFINITE MOVEMENT */
+  useEffect(() => {
+    if (certs.length < 2 || paused || sel) return;
 
-    const card = marqueeRef.current.querySelector('button');
-    const distance = card
-      ? card.getBoundingClientRect().width + 20
-      : 300;
+    const timer = setInterval(() => {
+      setActive(current => (current + 1) % certs.length);
+    }, 3000);
 
-    marqueeRef.current.scrollBy({
-      left: direction * distance,
-      behavior: 'smooth'
-    });
+    return () => clearInterval(timer);
+  }, [paused, sel]);
+
+  /* PREVIOUS AND NEXT */
+  const changeSlide = direction => {
+    if (!certs.length) return;
+
+    setActive(current =>
+      (current + direction + certs.length) % certs.length
+    );
   };
+
+  if (!certs.length) {
+    return (
+      <S id="certificates" title="Certificates">
+        <p>Certificates will appear here soon.</p>
+      </S>
+    );
+  }
+
+  const current = certs[active] || certs[0];
 
   return (
     <S id="certificates" title="Certificates">
-      <div className="relative">
-        <div
-          ref={marqueeRef}
-          className="marquee"
-          style={{
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-            scrollBehavior: 'smooth'
-          }}
-        >
-          <div className="track">
-            {[...certs, ...certs].map((c, i) => (
-              <motion.button
-                key={i}
-                type="button"
-                tabIndex={i < certs.length ? 0 : -1}
-                aria-hidden={i >= certs.length}
-                onClick={() => setSel(c)}
-                whileHover={{
-                  scale: 1.06,
-                  y: -10,
-                  rotateY: -8,
-                  rotateX: 5
-                }}
-                whileTap={{ scale: 0.95 }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 250
-                }}
-                style={{
-                  transformStyle: 'preserve-3d'
-                }}
-                className="mr-5 w-72 shrink-0 cursor-pointer rounded-2xl border border-lav/40 p-3 text-left"
-              >
-                <img
-                  src={c.img}
-                  alt={c.title}
-                  className="h-48 w-full object-contain"
-                />
 
-                <span className="mt-2 block text-sm font-semibold">
-                  {c.title}
+      <div
+        className="mx-auto max-w-2xl"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={e => {
+          if (!e.currentTarget.contains(e.relatedTarget)) {
+            setPaused(false);
+          }
+        }}
+      >
+
+        {/* CERTIFICATE CARD */}
+        <div className="overflow-hidden rounded-3xl">
+          <AnimatePresence mode="wait">
+            <motion.button
+              key={active}
+              type="button"
+              onClick={() => setSel(current)}
+              initial={{
+                opacity: 0,
+                y: 25,
+                scale: 0.94,
+                rotateY: 8
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                rotateY: 0
+              }}
+              exit={{
+                opacity: 0,
+                y: -20,
+                scale: 0.96
+              }}
+              whileHover={{
+                scale: 1.035,
+                y: -8,
+                rotateX: 5,
+                rotateY: -4
+              }}
+              whileTap={{ scale: 0.97 }}
+              transition={{
+                type: 'spring',
+                stiffness: 240,
+                damping: 20
+              }}
+              style={{
+                transformStyle: 'preserve-3d',
+                perspective: 1000,
+                transformOrigin: 'center'
+              }}
+              className="w-full overflow-hidden rounded-3xl border border-lav/40 bg-white p-4 text-left shadow-xl shadow-plum/10 md:p-6"
+              aria-label={`View certificate: ${current.title}`}
+            >
+
+              <div className="rounded-2xl bg-mist/50 p-2">
+                <img
+                  src={current.img}
+                  alt={current.title}
+                  loading="lazy"
+                  className="h-64 w-full rounded-xl object-contain md:h-80"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-4">
+                <span className="font-semibold text-plum">
+                  {current.title}
                 </span>
-              </motion.button>
-            ))}
-          </div>
+
+                <span className="shrink-0 rounded-full bg-lav/30 px-3 py-1 text-xs font-medium text-plum">
+                  View certificate ↗
+                </span>
+              </div>
+            </motion.button>
+          </AnimatePresence>
         </div>
 
-        <div className="mt-5 flex justify-center gap-5">
-          <button
+
+        {/* PREVIOUS / NEXT ARROWS */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+
+          <motion.button
             type="button"
-            onClick={() => move(-1)}
-            aria-label="Previous certificates"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={() => changeSlide(-1)}
             className="btn"
+            aria-label="Previous certificate"
           >
             ← Previous
-          </button>
+          </motion.button>
 
-          <button
+          <span
+            className="min-w-16 text-center text-sm font-semibold text-plum"
+            aria-live="polite"
+          >
+            {active + 1} / {certs.length}
+          </span>
+
+          <motion.button
             type="button"
-            onClick={() => move(1)}
-            aria-label="Next certificates"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={() => changeSlide(1)}
             className="btn solid"
+            aria-label="Next certificate"
           >
             Next →
-          </button>
+          </motion.button>
+
         </div>
+
+
+        {/* CERTIFICATE DOTS */}
+        <div
+          className="mt-5 flex flex-wrap justify-center gap-2"
+          aria-label="Choose certificate"
+        >
+          {certs.map((c, i) => (
+            <button
+              key={`${c.title}-${i}`}
+              type="button"
+              onClick={() => setActive(i)}
+              aria-label={`Show certificate ${i + 1}`}
+              aria-current={active === i ? 'true' : undefined}
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                active === i
+                  ? 'w-8 bg-plum'
+                  : 'w-2.5 bg-lav hover:bg-plum/60'
+              }`}
+            />
+          ))}
+        </div>
+
+        <p className="mt-4 text-center text-xs text-gray-500">
+          Automatically moving · Hover to pause
+        </p>
+
       </div>
 
+
+      {/* CERTIFICATE PREVIEW MODAL */}
       {sel && (
         <Modal onClose={() => setSel(null)}>
           <h3 className="mb-3 text-xl font-bold">
@@ -470,11 +567,13 @@ export function Certificates() {
           )}
         </Modal>
       )}
+
     </S>
   );
 }
 
-// CONTACT
+
+/* CONTACT */
 export function Contact() {
   const [state, setState] = useState({});
 
@@ -489,13 +588,16 @@ export function Contact() {
     });
 
     try {
-      await sendMessage(Object.fromEntries(new FormData(f)));
+      await sendMessage(
+        Object.fromEntries(new FormData(f))
+      );
 
       f.reset();
 
       setState({
         msg: 'Message sent. Thank you!'
       });
+
     } catch (x) {
       setState({
         msg:
@@ -511,8 +613,11 @@ export function Contact() {
 
   return (
     <S id="contact" title="Contact me" tint>
+
       <div className="grid gap-10 md:grid-cols-2">
+
         <div className="space-y-3">
+
           <a
             className="block break-all text-xl text-plum"
             href={'mailto:' + me.email}
@@ -539,24 +644,27 @@ export function Contact() {
             <FaGithub />
             GitHub
           </a>
+
         </div>
+
 
         <form
           onSubmit={submit}
           className="space-y-3"
         >
+
           {[
             ['name', 'Name', 'text', 2, 80],
             ['email', 'Email', 'email', 5, 120],
             ['subject', 'Subject', 'text', 3, 150]
-          ].map(([n, l, t, min, max]) => (
+          ].map(([n, label, type, min, max]) => (
             <label key={n} className="block">
-              {l}
+              {label}
 
               <input
                 className={field}
                 name={n}
-                type={t}
+                type={type}
                 required
                 minLength={min}
                 maxLength={max}
@@ -588,11 +696,15 @@ export function Contact() {
             className="btn solid"
             disabled={state.busy}
           >
-            Send message
+            {state.busy ? 'Sending...' : 'Send message'}
           </button>
 
-          <p role="status">{state.msg}</p>
+          <p role="status">
+            {state.msg}
+          </p>
+
         </form>
+
       </div>
     </S>
   );
