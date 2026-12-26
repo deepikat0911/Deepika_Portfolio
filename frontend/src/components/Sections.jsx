@@ -1,6 +1,6 @@
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useRef } from 'react';
+import { motion } from 'framer-motion';
 
 import {
   FaHtml5,
@@ -360,30 +360,18 @@ export const Journey = () => (
 );
 
 
-/* CERTIFICATES - INFINITE AUTO SLIDER + ARROWS */
+/* CERTIFICATES - INFINITE HORIZONTAL CAROUSEL */
 export function Certificates() {
   const [sel, setSel] = useState(null);
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const trackRef = useRef(null);
 
-  /* AUTOMATIC INFINITE MOVEMENT */
-  useEffect(() => {
-    if (certs.length < 2 || paused || sel) return;
+  const move = direction => {
+    if (!trackRef.current) return;
 
-    const timer = setInterval(() => {
-      setActive(current => (current + 1) % certs.length);
-    }, 3000);
-
-    return () => clearInterval(timer);
-  }, [paused, sel]);
-
-  /* PREVIOUS AND NEXT */
-  const changeSlide = direction => {
-    if (!certs.length) return;
-
-    setActive(current =>
-      (current + direction + certs.length) % certs.length
-    );
+    trackRef.current.scrollBy({
+      left: direction * 310,
+      behavior: 'smooth'
+    });
   };
 
   if (!certs.length) {
@@ -394,155 +382,84 @@ export function Certificates() {
     );
   }
 
-  const current = certs[active] || certs[0];
-
   return (
     <S id="certificates" title="Certificates">
 
-      <div
-        className="mx-auto max-w-2xl"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={e => {
-          if (!e.currentTarget.contains(e.relatedTarget)) {
-            setPaused(false);
-          }
-        }}
-      >
+      <div className="relative">
 
-        {/* CERTIFICATE CARD */}
-        <div className="overflow-hidden rounded-3xl">
-          <AnimatePresence mode="wait">
-            <motion.button
-              key={active}
-              type="button"
-              onClick={() => setSel(current)}
-              initial={{
-                opacity: 0,
-                y: 25,
-                scale: 0.94,
-                rotateY: 8
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                rotateY: 0
-              }}
-              exit={{
-                opacity: 0,
-                y: -20,
-                scale: 0.96
-              }}
-              whileHover={{
-                scale: 1.035,
-                y: -8,
-                rotateX: 5,
-                rotateY: -4
-              }}
-              whileTap={{ scale: 0.97 }}
-              transition={{
-                type: 'spring',
-                stiffness: 240,
-                damping: 20
-              }}
-              style={{
-                transformStyle: 'preserve-3d',
-                perspective: 1000,
-                transformOrigin: 'center'
-              }}
-              className="w-full overflow-hidden rounded-3xl border border-lav/40 bg-white p-4 text-left shadow-xl shadow-plum/10 md:p-6"
-              aria-label={`View certificate: ${current.title}`}
-            >
+        <div
+          ref={trackRef}
+          className="marquee"
+        >
 
-              <div className="rounded-2xl bg-mist/50 p-2">
-                <img
-                  src={current.img}
-                  alt={current.title}
-                  loading="lazy"
-                  className="h-64 w-full rounded-xl object-contain md:h-80"
-                />
-              </div>
+          <div className="track">
 
-              <div className="flex items-center justify-between gap-3 pt-4">
-                <span className="font-semibold text-plum">
-                  {current.title}
+            {[...certs, ...certs].map((c, i) => (
+              <motion.button
+                key={`${c.title}-${i}`}
+                type="button"
+                onClick={() => setSel(c)}
+                whileHover={{
+                  y: -10,
+                  scale: 1.04,
+                  rotateY: -5,
+                  rotateX: 4
+                }}
+                whileTap={{ scale: 0.96 }}
+                className="certificate-card"
+                tabIndex={i < certs.length ? 0 : -1}
+                aria-hidden={i >= certs.length}
+              >
+
+                <div className="rounded-2xl bg-mist/60 p-2">
+                  <img
+                    src={c.img}
+                    alt={c.title}
+                    loading="lazy"
+                    className="h-48 w-full rounded-xl object-contain"
+                  />
+                </div>
+
+                <span className="mt-3 block font-semibold text-plum">
+                  {c.title}
                 </span>
 
-                <span className="shrink-0 rounded-full bg-lav/30 px-3 py-1 text-xs font-medium text-plum">
+                <span className="mt-1 block text-xs text-gray-500">
                   View certificate ↗
                 </span>
-              </div>
-            </motion.button>
-          </AnimatePresence>
+
+              </motion.button>
+            ))}
+
+          </div>
         </div>
 
 
-        {/* PREVIOUS / NEXT ARROWS */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+        {/* PREVIOUS AND NEXT */}
+        <div className="mt-7 flex justify-center gap-4">
 
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => changeSlide(-1)}
+          <button
             className="btn"
-            aria-label="Previous certificate"
+            onClick={() => move(-1)}
+            aria-label="Previous certificates"
           >
             ← Previous
-          </motion.button>
+          </button>
 
-          <span
-            className="min-w-16 text-center text-sm font-semibold text-plum"
-            aria-live="polite"
-          >
-            {active + 1} / {certs.length}
-          </span>
-
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => changeSlide(1)}
+          <button
             className="btn solid"
-            aria-label="Next certificate"
+            onClick={() => move(1)}
+            aria-label="Next certificates"
           >
             Next →
-          </motion.button>
+          </button>
 
         </div>
-
-
-        {/* CERTIFICATE DOTS */}
-        <div
-          className="mt-5 flex flex-wrap justify-center gap-2"
-          aria-label="Choose certificate"
-        >
-          {certs.map((c, i) => (
-            <button
-              key={`${c.title}-${i}`}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={`Show certificate ${i + 1}`}
-              aria-current={active === i ? 'true' : undefined}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                active === i
-                  ? 'w-8 bg-plum'
-                  : 'w-2.5 bg-lav hover:bg-plum/60'
-              }`}
-            />
-          ))}
-        </div>
-
-        <p className="mt-4 text-center text-xs text-gray-500">
-          Automatically moving · Hover to pause
-        </p>
 
       </div>
 
 
-      {/* CERTIFICATE PREVIEW MODAL */}
+      {/* CERTIFICATE PREVIEW */}
       {sel && (
         <Modal onClose={() => setSel(null)}>
           <h3 className="mb-3 text-xl font-bold">
@@ -557,7 +474,7 @@ export function Certificates() {
 
           {sel.verify && (
             <a
-              className="btn solid mt-4 mr-3"
+              className="btn solid mt-4"
               href={sel.verify}
               target="_blank"
               rel="noreferrer"
@@ -647,7 +564,6 @@ export function Contact() {
 
         </div>
 
-
         <form
           onSubmit={submit}
           className="space-y-3"
@@ -704,7 +620,6 @@ export function Contact() {
           </p>
 
         </form>
-
       </div>
     </S>
   );
