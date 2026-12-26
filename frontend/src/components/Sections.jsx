@@ -1,6 +1,7 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+
 import {
   FaHtml5,
   FaCss3Alt,
@@ -8,7 +9,9 @@ import {
   FaLinkedin,
   FaGithub
 } from 'react-icons/fa6';
+
 import { VscVscode } from 'react-icons/vsc';
+
 import {
   SiJavascript,
   SiReact,
@@ -23,11 +26,13 @@ import {
   SiPostman,
   SiVercel
 } from 'react-icons/si';
+
 import { Plug, Database } from 'lucide-react';
 
 import { me, projects, certs } from '../data';
 import Modal from './Modal';
 import { sendMessage } from '../services/contact';
+
 
 const S = ({ id, title, children, tint }) => (
   <section
@@ -42,6 +47,7 @@ const S = ({ id, title, children, tint }) => (
     </div>
   </section>
 );
+
 
 const Link = ({ href, children, solid }) =>
   href ? (
@@ -58,9 +64,10 @@ const Link = ({ href, children, solid }) =>
     </motion.a>
   ) : null;
 
+
 const Tags = ({ list }) => (
   <ul className="flex flex-wrap gap-2">
-    {list.map(t => (
+    {list.map((t) => (
       <li className="chip" key={t}>
         {t}
       </li>
@@ -68,7 +75,9 @@ const Tags = ({ list }) => (
   </ul>
 );
 
+
 // ABOUT
+
 export const About = () => (
   <S id="about" title="About me">
     <p className="max-w-3xl text-xl leading-relaxed">
@@ -94,7 +103,9 @@ export const About = () => (
   </S>
 );
 
+
 // SKILLS
+
 const skills = {
   Frontend: [
     ['HTML', FaHtml5],
@@ -103,20 +114,24 @@ const skills = {
     ['React.js', SiReact],
     ['Tailwind CSS', SiTailwindcss]
   ],
+
   Backend: [
     ['Node.js', SiNodedotjs],
     ['Express.js', SiExpress],
     ['REST APIs', Plug]
   ],
+
   Database: [
     ['PostgreSQL', SiPostgresql],
     ['SQL', Database]
   ],
+
   Programming: [
     ['Java', FaJava],
     ['Python', SiPython],
     ['C', SiC]
   ],
+
   Tools: [
     ['Git', SiGit],
     ['GitHub', SiGithub],
@@ -125,6 +140,7 @@ const skills = {
     ['Vercel', SiVercel]
   ]
 };
+
 
 export const Skills = () => (
   <S id="skills" title="Technical skills" tint>
@@ -173,7 +189,9 @@ export const Skills = () => (
   </S>
 );
 
+
 // PROJECT IMAGE
+
 const Shot = ({ p }) => {
   const [bad, setBad] = useState(false);
 
@@ -192,12 +210,15 @@ const Shot = ({ p }) => {
   );
 };
 
+
 // PROJECTS
+
 export function Projects() {
   const [sel, setSel] = useState(null);
 
   return (
     <S id="projects" title="Featured projects">
+
       {projects.map((p, i) => (
         <motion.article
           key={p.name}
@@ -224,20 +245,28 @@ export function Projects() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-3xl font-bold">{p.name}</h3>
+            <h3 className="text-3xl font-bold">
+              {p.name}
+            </h3>
+
             <p>{p.text}</p>
 
             <Tags list={p.stack} />
 
             <ul className="list-disc pl-5">
-              {p.features.slice(0, 3).map(f => (
+              {p.features.slice(0, 3).map((f) => (
                 <li key={f}>{f}</li>
               ))}
             </ul>
 
             <div className="flex flex-wrap gap-3">
-              <Link href={p.live} solid>View Live</Link>
-              <Link href={p.code}>Source Code</Link>
+              <Link href={p.live} solid>
+                View Live
+              </Link>
+
+              <Link href={p.code}>
+                Source Code
+              </Link>
 
               <motion.button
                 whileHover={{ y: -3, scale: 1.04 }}
@@ -255,11 +284,15 @@ export function Projects() {
       {sel && (
         <Modal onClose={() => setSel(null)}>
           <Shot p={sel} />
-          <h3 className="my-3 text-2xl font-bold">{sel.name}</h3>
+
+          <h3 className="my-3 text-2xl font-bold">
+            {sel.name}
+          </h3>
+
           <p>{sel.text}</p>
 
           <ul className="my-3 list-disc pl-5">
-            {sel.features.map(f => (
+            {sel.features.map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -267,11 +300,14 @@ export function Projects() {
           <Tags list={sel.stack} />
         </Modal>
       )}
+
     </S>
   );
 }
 
-// EXPERIENCE, EDUCATION AND ACHIEVEMENTS
+
+// JOURNEY
+
 export const Journey = () => (
   <>
     <S id="experience" title="Internship experience" tint>
@@ -288,7 +324,7 @@ export const Journey = () => (
             'Worked on frontend and backend development.',
             'Integrated REST APIs and PostgreSQL databases.',
             'Implemented application features and deployment.'
-          ].map(t => (
+          ].map((t) => (
             <li key={t}>{t}</li>
           ))}
         </ul>
@@ -296,7 +332,10 @@ export const Journey = () => (
         <Tags list={['REST APIs', 'PostgreSQL', 'Full-stack']} />
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Link href={projects[1]?.live}>ConnectSphere</Link>
+          <Link href={projects[1]?.live}>
+            ConnectSphere
+          </Link>
+
           <span className="chip">TaskNova</span>
         </div>
       </div>
@@ -317,86 +356,76 @@ export const Journey = () => (
     </S>
 
     <S id="achievements" title="Achievements" tint>
-      <ul className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         {[
           '9.1 CGPA',
           'Full-stack development projects',
           'Completed CodeAlpha internship',
           'Technical certifications',
           'Deployed applications'
-        ].map((achievement, i) => (
-          <motion.li
-            key={achievement}
-            initial={{
-              opacity: 0,
-              y: 35,
-              rotateX: -15,
-              scale: 0.9
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-              rotateX: 0,
-              scale: 1
-            }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{
-              delay: i * 0.12,
-              type: 'spring',
-              stiffness: 180,
-              damping: 15
-            }}
-            whileHover={{
-              y: -12,
-              scale: 1.06,
-              rotateX: 8,
-              rotateY: -8,
-              boxShadow: '0 20px 35px rgba(107,45,110,0.2)'
-            }}
-            whileTap={{ scale: 0.96 }}
-            style={{
-              transformStyle: 'preserve-3d',
-              transformOrigin: 'center',
-              perspective: 1000
-            }}
-            className="glass cursor-pointer rounded-3xl border border-lav/30 p-6 font-display text-xl transition-colors hover:border-plum/50"
+        ].map((a) => (
+          <li
+            key={a}
+            className="glass rounded-3xl p-6 font-display text-xl"
           >
-            <span
-              style={{ transform: 'translateZ(25px)' }}
-              className="block"
-            >
-              {achievement}
-            </span>
-          </motion.li>
+            {a}
+          </li>
         ))}
       </ul>
     </S>
   </>
 );
 
-// CERTIFICATES
+
+// CERTIFICATES - CONTINUOUS INFINITE MOVEMENT
+
 export function Certificates() {
   const [sel, setSel] = useState(null);
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const trackRef = useRef(null);
+  const pausedRef = useRef(false);
 
-  // Automatically change certificate every 5 seconds
   useEffect(() => {
-    if (certs.length < 2 || paused || sel) return;
+    const track = trackRef.current;
 
-    const timer = setInterval(() => {
-      setActive(current => (current + 1) % certs.length);
-    }, 5000);
+    if (!track || certs.length < 2) return;
 
-    return () => clearInterval(timer);
-  }, [paused, sel]);
+    let frame;
+    let previousTime = 0;
 
-  const changeSlide = direction => {
-    if (!certs.length) return;
+    const move = (time) => {
+      if (!previousTime) previousTime = time;
 
-    setActive(current =>
-      (current + direction + certs.length) % certs.length
-    );
+      const delta = time - previousTime;
+      previousTime = time;
+
+      if (!pausedRef.current) {
+        const loopPoint = track.scrollWidth / 2;
+
+        if (loopPoint > 0) {
+          track.scrollLeft += delta * 0.035;
+
+          if (track.scrollLeft >= loopPoint) {
+            track.scrollLeft -= loopPoint;
+          }
+        }
+      }
+
+      frame = requestAnimationFrame(move);
+    };
+
+    frame = requestAnimationFrame(move);
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const moveCertificates = (direction) => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    track.scrollBy({
+      left: direction * 310,
+      behavior: 'smooth'
+    });
   };
 
   if (!certs.length) {
@@ -407,137 +436,88 @@ export function Certificates() {
     );
   }
 
-  const current = certs[active] || certs[0];
-
   return (
     <S id="certificates" title="Certificates">
-      <div
-        className="mx-auto max-w-2xl"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={e => {
-          if (!e.currentTarget.contains(e.relatedTarget)) {
-            setPaused(false);
-          }
-        }}
-      >
-        <motion.button
-          key={active}
-          type="button"
-          onClick={() => setSel(current)}
-          initial={{
-            opacity: 0,
-            y: 25,
-            scale: 0.94,
-            rotateY: 12
+
+      <div className="certificate-wrapper">
+
+        <div
+          className="certificate-marquee"
+          ref={trackRef}
+          onMouseEnter={() => {
+            pausedRef.current = true;
           }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            rotateY: 0
+          onMouseLeave={() => {
+            pausedRef.current = false;
           }}
-          whileHover={{
-            scale: 1.04,
-            y: -12,
-            rotateX: 7,
-            rotateY: -6,
-            boxShadow: '0 25px 45px rgba(107,45,110,0.2)'
+          onFocus={() => {
+            pausedRef.current = true;
           }}
-          whileTap={{ scale: 0.97 }}
-          transition={{
-            type: 'spring',
-            stiffness: 180,
-            damping: 18
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              pausedRef.current = false;
+            }
           }}
-          style={{
-            transformStyle: 'preserve-3d',
-            perspective: 1000,
-            transformOrigin: 'center'
-          }}
-          className="w-full overflow-hidden rounded-3xl border border-lav/40 bg-white p-4 text-left shadow-xl shadow-plum/10 md:p-6"
-          aria-label={`View certificate: ${current.title}`}
         >
-          <div
-            className="rounded-2xl bg-mist/50 p-2"
-            style={{ transform: 'translateZ(20px)' }}
-          >
-            <img
-              src={current.img}
-              alt={current.title}
-              loading="lazy"
-              className="h-64 w-full rounded-xl object-contain md:h-80"
-            />
+
+          <div className="certificate-track">
+
+            {[...certs, ...certs].map((c, i) => (
+              <button
+                key={`${c.title}-${i}`}
+                type="button"
+                tabIndex={i < certs.length ? 0 : -1}
+                aria-hidden={i >= certs.length}
+                onClick={() => setSel(c)}
+                className="certificate-card"
+              >
+                <div className="certificate-image">
+                  <img
+                    src={c.img}
+                    alt={c.title}
+                    loading="lazy"
+                  />
+                </div>
+
+                <span className="certificate-title">
+                  {c.title}
+                </span>
+
+                <span className="certificate-view">
+                  View certificate ↗
+                </span>
+              </button>
+            ))}
+
           </div>
-
-          <div className="flex items-center justify-between gap-3 pt-4">
-            <span className="font-semibold text-plum">
-              {current.title}
-            </span>
-
-            <span className="shrink-0 rounded-full bg-lav/30 px-3 py-1 text-xs font-medium text-plum">
-              View certificate ↗
-            </span>
-          </div>
-        </motion.button>
-
-        {/* Previous and Next buttons */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.07, y: -3 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => changeSlide(-1)}
-            className="btn"
-            aria-label="Previous certificate"
-          >
-            ← Previous
-          </motion.button>
-
-          <span
-            className="min-w-16 text-center text-sm font-semibold text-plum"
-            aria-live="polite"
-          >
-            {active + 1} / {certs.length}
-          </span>
-
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.07, y: -3 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => changeSlide(1)}
-            className="btn solid"
-            aria-label="Next certificate"
-          >
-            Next →
-          </motion.button>
         </div>
 
-        {/* Certificate indicators */}
-        <div className="mt-5 flex justify-center gap-2">
-          {certs.map((c, i) => (
-            <button
-              key={`${c.title}-${i}`}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={`Show certificate ${i + 1}`}
-              aria-current={active === i ? 'true' : undefined}
-              className={`h-2.5 rounded-full transition-all duration-500 ${
-                active === i
-                  ? 'w-8 bg-plum'
-                  : 'w-2.5 bg-lav hover:bg-plum/60'
-              }`}
-            />
-          ))}
+        <div className="certificate-controls">
+
+          <button
+            type="button"
+            className="certificate-arrow"
+            onClick={() => moveCertificates(-1)}
+            aria-label="Previous certificates"
+          >
+            ←
+          </button>
+
+          <span>My Certifications</span>
+
+          <button
+            type="button"
+            className="certificate-arrow"
+            onClick={() => moveCertificates(1)}
+            aria-label="Next certificates"
+          >
+            →
+          </button>
+
         </div>
 
-        <p className="mt-4 text-center text-xs text-gray-500">
-          Automatically changing every 5 seconds · Hover to pause
-        </p>
       </div>
 
-      {/* Certificate preview modal */}
       {sel && (
         <Modal onClose={() => setSel(null)}>
           <h3 className="mb-3 text-xl font-bold">
@@ -562,24 +542,36 @@ export function Certificates() {
           )}
         </Modal>
       )}
+
     </S>
   );
 }
 
+
 // CONTACT
+
 export function Contact() {
   const [state, setState] = useState({});
 
-  const submit = async e => {
+  const submit = async (e) => {
     e.preventDefault();
 
     const f = e.currentTarget;
-    setState({ busy: true, msg: 'Sending…' });
+
+    setState({
+      busy: true,
+      msg: 'Sending…'
+    });
 
     try {
       await sendMessage(Object.fromEntries(new FormData(f)));
+
       f.reset();
-      setState({ msg: 'Message sent. Thank you!' });
+
+      setState({
+        msg: 'Message sent. Thank you!'
+      });
+
     } catch (x) {
       setState({
         msg:
@@ -595,8 +587,11 @@ export function Contact() {
 
   return (
     <S id="contact" title="Contact me" tint>
+
       <div className="grid gap-10 md:grid-cols-2">
+
         <div className="space-y-3">
+
           <a
             className="block break-all text-xl text-plum"
             href={'mailto:' + me.email}
@@ -610,7 +605,8 @@ export function Contact() {
             target="_blank"
             rel="noreferrer"
           >
-            <FaLinkedin /> LinkedIn
+            <FaLinkedin />
+            LinkedIn
           </a>
 
           <a
@@ -619,11 +615,14 @@ export function Contact() {
             target="_blank"
             rel="noreferrer"
           >
-            <FaGithub /> GitHub
+            <FaGithub />
+            GitHub
           </a>
+
         </div>
 
         <form onSubmit={submit} className="space-y-3">
+
           {[
             ['name', 'Name', 'text', 2, 80],
             ['email', 'Email', 'email', 5, 120],
@@ -631,6 +630,7 @@ export function Contact() {
           ].map(([n, l, t, min, max]) => (
             <label key={n} className="block">
               {l}
+
               <input
                 className={field}
                 name={n}
@@ -644,6 +644,7 @@ export function Contact() {
 
           <label className="block">
             Message
+
             <textarea
               className={field}
               name="message"
@@ -661,12 +662,17 @@ export function Contact() {
             className="hidden"
           />
 
-          <button className="btn solid" disabled={state.busy}>
+          <button
+            className="btn solid"
+            disabled={state.busy}
+          >
             Send message
           </button>
 
           <p role="status">{state.msg}</p>
+
         </form>
+
       </div>
     </S>
   );
