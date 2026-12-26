@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+
+import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 import {
@@ -26,13 +27,11 @@ import {
   SiVercel
 } from 'react-icons/si';
 
-import { Plug, Database, ChevronLeft, ChevronRight } from 'lucide-react';
-
+import { Plug, Database } from 'lucide-react';
 import { me, projects, certs } from '../data';
 import Modal from './Modal';
 import { sendMessage } from '../services/contact';
 
-// Common section layout
 const S = ({ id, title, children, tint }) => (
   <section
     id={id}
@@ -47,23 +46,18 @@ const S = ({ id, title, children, tint }) => (
   </section>
 );
 
-// Animated links
 const Link = ({ href, children, solid }) =>
   href ? (
-    <motion.a
+    <a
       className={`btn ${solid ? 'solid' : ''}`}
       href={href}
       target="_blank"
       rel="noreferrer"
-      whileHover={{ scale: 1.07, y: -3 }}
-      whileTap={{ scale: 0.94 }}
-      transition={{ type: 'spring', stiffness: 300 }}
     >
       {children}
-    </motion.a>
+    </a>
   ) : null;
 
-// Technology tags
 const Tags = ({ list }) => (
   <ul className="flex flex-wrap gap-2">
     {list.map(t => (
@@ -74,17 +68,16 @@ const Tags = ({ list }) => (
   </ul>
 );
 
-// About section
+// ABOUT
 export const About = () => (
   <S id="about" title="About me">
     <p className="max-w-3xl text-xl leading-relaxed">
-      I'm Deepika, a Computer Science (Data Science) student
-      pursuing my B.E. at AMC Engineering College, Bengaluru.
-      I am passionate about full-stack development, building
-      real-world applications, exploring modern technologies,
-      and solving problems. I enjoy transforming ideas into
-      functional, user-friendly digital experiences while
-      continuously improving my technical skills.
+      I'm Deepika, a Computer Science (Data Science) student pursuing my
+      B.E. at AMC Engineering College, Bengaluru. I am passionate about
+      full-stack development, building real-world applications, exploring
+      modern technologies, and solving problems. I enjoy transforming ideas
+      into functional, user-friendly digital experiences while continuously
+      improving my technical skills.
     </p>
 
     <div className="mt-6">
@@ -101,7 +94,7 @@ export const About = () => (
   </S>
 );
 
-// Skills data
+// SKILLS
 const skills = {
   Frontend: [
     ['HTML', FaHtml5],
@@ -137,45 +130,39 @@ const skills = {
   ]
 };
 
-// Skills section with 3D animations
 export const Skills = () => (
   <S id="skills" title="Technical skills" tint>
-    {Object.entries(skills).map(([group, list]) => (
+    {Object.entries(skills).map(([g, l]) => (
       <div
-        key={group}
+        key={g}
         className="grid gap-3 border-t border-lav/30 py-5 md:grid-cols-[10rem_1fr]"
       >
         <h3 className="text-xl font-bold text-plum">
-          {group}
+          {g}
         </h3>
 
         <ul className="flex flex-wrap gap-3">
-          {list.map(([name, Icon], i) => (
+          {l.map(([n, I], i) => (
             <motion.li
-              key={name}
+              key={n}
               initial={{ opacity: 0, scale: 0.8 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              transition={{
-                delay: i * 0.07,
-                type: 'spring',
-                stiffness: 250
-              }}
+              transition={{ delay: i * 0.07 }}
               whileHover={{
                 y: -8,
-                scale: 1.08,
-                rotateX: 6,
-                rotateY: -6
+                scale: 1.06,
+                rotateY: 8,
+                rotateX: 5
               }}
-              whileTap={{ scale: 0.92 }}
               style={{ transformStyle: 'preserve-3d' }}
               className="glass flex items-center gap-2 rounded-2xl px-4 py-3"
             >
-              <Icon
+              <I
                 className="text-2xl text-plum"
                 aria-hidden="true"
               />
-              {name}
+              {n}
             </motion.li>
           ))}
         </ul>
@@ -184,7 +171,7 @@ export const Skills = () => (
   </S>
 );
 
-// Project image
+// PROJECT IMAGE
 const Shot = ({ p }) => {
   const [bad, setBad] = useState(false);
 
@@ -203,7 +190,7 @@ const Shot = ({ p }) => {
   );
 };
 
-// Projects section
+// PROJECTS
 export function Projects() {
   const [sel, setSel] = useState(null);
 
@@ -212,19 +199,19 @@ export function Projects() {
       {projects.map((p, i) => (
         <motion.article
           key={p.name}
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
           whileHover={{
             y: -8,
             scale: 1.015,
             rotateX: 2,
-            rotateY: -2
+            rotateY: i % 2 === 0 ? 2 : -2
           }}
-          whileTap={{ scale: 0.98 }}
+          transition={{
+            type: 'spring',
+            stiffness: 200,
+            damping: 15
+          }}
           style={{ transformStyle: 'preserve-3d' }}
-          className="mb-14 grid items-center gap-8 rounded-3xl p-3 md:grid-cols-2"
+          className="mb-14 grid items-center gap-8 md:grid-cols-2"
         >
           <div className={i % 2 ? 'md:order-2' : ''}>
             <Shot p={p} />
@@ -254,14 +241,12 @@ export function Projects() {
                 Source Code
               </Link>
 
-              <motion.button
+              <button
                 className="btn"
                 onClick={() => setSel(p)}
-                whileHover={{ scale: 1.06, y: -3 }}
-                whileTap={{ scale: 0.93 }}
               >
                 Project details
-              </motion.button>
+              </button>
             </div>
           </div>
         </motion.article>
@@ -290,16 +275,11 @@ export function Projects() {
   );
 }
 
-// Internship, education and achievements
+// INTERNSHIP, EDUCATION AND ACHIEVEMENTS
 export const Journey = () => (
   <>
     <S id="experience" title="Internship experience" tint>
-      <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true }}
-        className="border-l-2 border-lav pl-6"
-      >
+      <div className="border-l-2 border-lav pl-6">
         <h3 className="text-2xl font-bold">
           Full Stack Developer Intern, CodeAlpha
         </h3>
@@ -317,7 +297,13 @@ export const Journey = () => (
           ))}
         </ul>
 
-        <Tags list={['REST APIs', 'PostgreSQL', 'Full-stack']} />
+        <Tags
+          list={[
+            'REST APIs',
+            'PostgreSQL',
+            'Full-stack'
+          ]}
+        />
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link href={projects[1]?.live}>
@@ -326,7 +312,7 @@ export const Journey = () => (
 
           <span className="chip">TaskNova</span>
         </div>
-      </motion.div>
+      </div>
     </S>
 
     <S id="education" title="Education">
@@ -355,11 +341,11 @@ export const Journey = () => (
           <motion.li
             key={a}
             whileHover={{
+              scale: 1.06,
               y: -8,
-              scale: 1.05,
-              rotateY: -5
+              rotateY: 6
             }}
-            whileTap={{ scale: 0.95 }}
+            style={{ transformStyle: 'preserve-3d' }}
             className="glass rounded-3xl p-6 font-display text-xl"
           >
             {a}
@@ -370,143 +356,96 @@ export const Journey = () => (
   </>
 );
 
-// Certificates with automatic slider and navigation
+// CERTIFICATES
 export function Certificates() {
   const [sel, setSel] = useState(null);
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const marqueeRef = useRef(null);
 
-  // Automatically move to the next certificate
-  useEffect(() => {
-    if (certs.length <= 1 || paused) return;
+  const move = direction => {
+    if (!marqueeRef.current) return;
 
-    const timer = window.setInterval(() => {
-      setActive(current => (current + 1) % certs.length);
-    }, 3000);
+    const card = marqueeRef.current.querySelector('button');
+    const distance = card
+      ? card.getBoundingClientRect().width + 20
+      : 300;
 
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
-  const next = () => {
-    setActive(current => (current + 1) % certs.length);
-  };
-
-  const previous = () => {
-    setActive(current =>
-      (current - 1 + certs.length) % certs.length
-    );
+    marqueeRef.current.scrollBy({
+      left: direction * distance,
+      behavior: 'smooth'
+    });
   };
 
   return (
     <S id="certificates" title="Certificates">
-      {certs.length > 0 ? (
+      <div className="relative">
         <div
-          className="mx-auto max-w-2xl"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
+          ref={marqueeRef}
+          className="marquee"
+          style={{
+            overflowX: 'auto',
+            scrollbarWidth: 'none',
+            scrollBehavior: 'smooth'
+          }}
         >
-          {/* Certificate slider */}
-          <div className="overflow-hidden rounded-3xl">
-            <motion.div
-              className="flex"
-              animate={{
-                x: `-${active * 100}%`
-              }}
-              transition={{
-                type: 'spring',
-                stiffness: 100,
-                damping: 20
-              }}
-            >
-              {certs.map((c, i) => (
-                <div
-                  key={c.title || i}
-                  className="w-full shrink-0 px-2"
-                >
-                  <motion.button
-                    type="button"
-                    onClick={() => setSel(c)}
-                    whileHover={{
-                      scale: 1.025,
-                      rotateY: -4,
-                      y: -5
-                    }}
-                    whileTap={{ scale: 0.96 }}
-                    style={{ transformStyle: 'preserve-3d' }}
-                    className="glass w-full cursor-pointer rounded-3xl border border-lav/40 p-4 text-left shadow-lg"
-                  >
-                    <img
-                      src={c.img}
-                      alt={c.title}
-                      className="h-64 w-full rounded-2xl object-contain"
-                    />
-
-                    <span className="mt-4 block text-center text-lg font-semibold text-plum">
-                      {c.title}
-                    </span>
-
-                    <span className="mt-2 block text-center text-sm opacity-70">
-                      Click to preview certificate
-                    </span>
-                  </motion.button>
-                </div>
-              ))}
-            </motion.div>
-          </div>
-
-          {/* Previous and Next buttons */}
-          <div className="mt-6 flex items-center justify-center gap-6">
-            <motion.button
-              type="button"
-              onClick={previous}
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.85 }}
-              aria-label="Previous certificate"
-              className="grid h-11 w-11 place-items-center rounded-full border border-lav bg-white text-plum shadow-md"
-            >
-              <ChevronLeft size={24} />
-            </motion.button>
-
-            <span className="font-semibold text-plum">
-              {active + 1} / {certs.length}
-            </span>
-
-            <motion.button
-              type="button"
-              onClick={next}
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.85 }}
-              aria-label="Next certificate"
-              className="grid h-11 w-11 place-items-center rounded-full border border-lav bg-white text-plum shadow-md"
-            >
-              <ChevronRight size={24} />
-            </motion.button>
-          </div>
-
-          {/* Position indicators */}
-          <div className="mt-5 flex justify-center gap-2">
-            {certs.map((c, i) => (
-              <button
-                key={c.title || i}
+          <div className="track">
+            {[...certs, ...certs].map((c, i) => (
+              <motion.button
+                key={i}
                 type="button"
-                onClick={() => setActive(i)}
-                aria-label={`Go to certificate ${i + 1}`}
-                className={`h-2.5 rounded-full transition-all ${
-                  active === i
-                    ? 'w-8 bg-plum'
-                    : 'w-2.5 bg-lav'
-                }`}
-              />
+                tabIndex={i < certs.length ? 0 : -1}
+                aria-hidden={i >= certs.length}
+                onClick={() => setSel(c)}
+                whileHover={{
+                  scale: 1.06,
+                  y: -10,
+                  rotateY: -8,
+                  rotateX: 5
+                }}
+                whileTap={{ scale: 0.95 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 250
+                }}
+                style={{
+                  transformStyle: 'preserve-3d'
+                }}
+                className="mr-5 w-72 shrink-0 cursor-pointer rounded-2xl border border-lav/40 p-3 text-left"
+              >
+                <img
+                  src={c.img}
+                  alt={c.title}
+                  className="h-48 w-full object-contain"
+                />
+
+                <span className="mt-2 block text-sm font-semibold">
+                  {c.title}
+                </span>
+              </motion.button>
             ))}
           </div>
         </div>
-      ) : (
-        <p>No certificates added yet.</p>
-      )}
 
-      {/* Certificate preview modal */}
+        <div className="mt-5 flex justify-center gap-5">
+          <button
+            type="button"
+            onClick={() => move(-1)}
+            aria-label="Previous certificates"
+            className="btn"
+          >
+            ← Previous
+          </button>
+
+          <button
+            type="button"
+            onClick={() => move(1)}
+            aria-label="Next certificates"
+            className="btn solid"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+
       {sel && (
         <Modal onClose={() => setSel(null)}>
           <h3 className="mb-3 text-xl font-bold">
@@ -535,7 +474,7 @@ export function Certificates() {
   );
 }
 
-// Contact section
+// CONTACT
 export function Contact() {
   const [state, setState] = useState({});
 
@@ -550,9 +489,7 @@ export function Contact() {
     });
 
     try {
-      await sendMessage(
-        Object.fromEntries(new FormData(f))
-      );
+      await sendMessage(Object.fromEntries(new FormData(f)));
 
       f.reset();
 
@@ -604,7 +541,10 @@ export function Contact() {
           </a>
         </div>
 
-        <form onSubmit={submit} className="space-y-3">
+        <form
+          onSubmit={submit}
+          className="space-y-3"
+        >
           {[
             ['name', 'Name', 'text', 2, 80],
             ['email', 'Email', 'email', 5, 120],
